@@ -27,7 +27,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;pad
 @media(max-width:940px){.tabs{display:flex}main{grid-template-columns:minmax(0,1fr)}body[data-v=isi] #kanan,body[data-v=lihat] #borang{display:none}}
 </style>
 <header><h1>Penjana Kertas Kerja</h1>
-<button id="bTour">Panduan</button><button id="bSenarai">Tersimpan</button><button id="bSimpan">Simpan</button><button id="bCetak" hidden>Cetak / PDF</button><button id="bSalin">Salin untuk Word</button><button id="bWord" class="main">Muat turun Word</button>
+<button id="bMB" hidden>Maklum balas</button><button id="bTour">Panduan</button><button id="bSenarai">Tersimpan</button><button id="bSimpan">Simpan</button><button id="bCetak" hidden>Cetak / PDF</button><button id="bSalin">Salin untuk Word</button><button id="bWord" class="main">Muat turun Word</button>
 <div class="tabs"><button data-v="isi" aria-pressed="true">Isi borang</button><button data-v="lihat" aria-pressed="false">Pratonton</button></div></header>
 <main>
 <style>
@@ -80,6 +80,12 @@ details[open]>summary .no{background:var(--cy);color:#04222a}.siap .no{border-co
 <section id="kanan" aria-label="Pratonton"><div id="semak" role="status"></div><div id="kertas"></div></section>
 </main>
 <dialog id="dSimpan"><h2>Kertas kerja tersimpan</h2><p class="nota">Disimpan dalam pelayar peranti ini sahaja. Orang lain tidak dapat melihatnya. Simpanan hilang jika data pelayar dipadam, jadi muat turun Word untuk salinan kekal.</p><div class="lst" id="mList"></div><button id="mTutup">Tutup</button></dialog>
+<dialog id="dMB" aria-labelledby="mbT"><form id="fMB"><h2 id="mbT">Beri maklum balas</h2><div class="isi" style="padding:0"><div class="jenis" role="group" aria-label="Jenis maklum balas"><button type="button" data-j="Masalah" aria-pressed="true">Ada masalah</button><button type="button" data-j="Cadangan" aria-pressed="false">Ada cadangan</button><button type="button" data-j="Pujian" aria-pressed="false">Pujian</button></div>
+<label class="f">Komen<textarea id="mbK" rows="4" maxlength="1500" required placeholder="Apa yang berlaku, atau apa yang boleh ditambah baik?"></textarea></label>
+<div class="g2"><label class="f">Nama (tidak wajib)<input id="mbN" maxlength="100" autocomplete="name"></label><label class="f">Emel (jika mahu dibalas)<input id="mbE" type="email" maxlength="120" autocomplete="email"></label></div>
+<div style="position:absolute;left:-9999px" aria-hidden="true"><label>Laman web<input id="mbL" tabindex="-1" autocomplete="off"></label></div>
+<p class="nota">Komen, langkah yang sedang dibuka dan jenis peranti dihantar kepada pembina aplikasi. Isi kertas kerja tidak dihantar. Nama dan emel hanya digunakan untuk membalas.</p>
+<p id="mbR" role="alert" style="margin:0;color:var(--wr)" hidden></p><div class="lj"><button type="button" id="mbX">Batal</button><button class="main" id="mbH">Hantar</button></div></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button class="sm">Buat asal</button></div>
 <div id="tour" hidden><div id="spot"></div><div id="tk" role="dialog" aria-modal="true" aria-labelledby="tj"><h2 id="tj"></h2><p id="ti"></p><div class="bar"><span id="tn"></span><button class="sm" id="tL">Langkau</button><button class="sm" id="tB">Kembali</button><button class="sm main" id="tS">Seterusnya</button></div></div></div>
 <div id="ukur"></div>
@@ -273,7 +279,7 @@ ${AI?`<li><b>Tekan butang ini dan tunggu sebentar</b><button class="main" type="
  +D('teks','Ayat dan pelaksanaan (Perkara 1, 3, 4, 5, 7)',`<p class="nota">Ayat asas sudah disediakan. Ganti bahagian dalam kurungan [ ] dengan maklumat sebenar.</p><b>5. Cadangan Pelaksanaan</b>${S.laks.map((r,j)=>`<div class="kv"><input id="laks.${j}.k" data-p="laks.${j}.k" value="${esc(r.k)}" aria-label="Label"><textarea class="tok" id="laks.${j}.v" data-p="laks.${j}.v" rows="1" aria-label="Nilai">${esc(r.v)}</textarea><button class="x" type="button" data-a="bb" data-j="${j}" aria-label="Buang butiran">×</button></div>`).join('')}<div>${act('tb','Tambah butiran')}</div><b>Ayat</b><div class="chips" aria-label="Sisip butiran">${Object.keys(LBL).map(k=>`<button type="button" data-a="tok" data-k="${k}">${k}</button>`).join('')}</div><p class="nota">Letak kursor dalam teks, kemudian tekan butiran untuk disisipkan. Satu baris jadi satu perenggan. Tulis **teks** untuk huruf tebal.</p>${F('tajuk','1. Tajuk Projek',{ta:2,tok:1})}${F('tujuan','3. Tujuan / Perolehan',{ta:4,tok:1})}${F('just','4. Justifikasi',{ta:5,tok:1})}${F('penutup','7. Penutup',{ta:3,tok:1})}`)
  +D('lamp','Lampiran (Perkara 8)',`${S.lamp.map((l,i)=>`<div class="kad"><div class="bar"><b>Lampiran ${lab(i)}</b>${act('bl','Buang',`data-i="${i}"`)}</div>${F(`lamp.${i}.j`,'Tajuk lampiran')}${l.t==='t'?`<p class="nota">Boleh salin sel dari Excel atau Word dan tampal dalam satu kotak.</p><div class="grid"><table><thead><tr><th></th>${l.c.map((c,q)=>`<th><input id="lamp.${i}.c.${q}" data-p="lamp.${i}.c.${q}" value="${esc(c)}" aria-label="Nama lajur ${q+1}"></th>`).join('')}<th></th></tr></thead><tbody>${l.r.map((r,n)=>`<tr><td>${n+1}</td>${l.c.map((c,q)=>`<td><textarea rows="1" id="lamp.${i}.r.${n}.${q}" data-p="lamp.${i}.r.${n}.${q}" data-sel="${i},${n},${q}" aria-label="${esc(c)} baris ${n+1}">${esc(r[q])}</textarea></td>`).join('')}<td><button class="x" style="min-height:38px;width:38px" type="button" data-a="br" data-i="${i}" data-j="${n}" aria-label="Buang baris ${n+1}">×</button></td></tr>`).join('')}</tbody></table></div><div class="bar">${act('tr','Tambah baris',`data-i="${i}"`)}${act('tl','Tambah lajur',`data-i="${i}"`)}${l.c.length>1?act('bj','Buang lajur akhir',`data-i="${i}"`):''}</div><label class="cek"><input type="checkbox" id="lamp.${i}.d" data-p="lamp.${i}.d" ${l.d?'checked':''}>Papar juga dalam Perkara 5</label>`:F(`lamp.${i}.x`,'Kandungan',{ta:6})}</div>`).join('')}<div class="bar">${act('ln','Tambah senarai nama')}${act('lt','Tambah jadual program')}${act('lx','Tambah teks')}</div>`)
  +D('tt','Pengepala dan tandatangan',`<p class="nota">Butiran ini diingati untuk kertas kerja seterusnya pada peranti ini.</p>${F('h1','Organisasi')}${F('h2','Bahagian')}${F('pusat','Pusat')}${S.tt.map((t,i)=>`<div class="kad"><div class="bar"><b>${t.l}</b></div>${F(`tt.${i}.n`,i?'Nama (jika perlu)':'Nama')}${F(`tt.${i}.j`,'Jawatan',{ta:i?1:2,ph:i?'':'Jawatan (Gred)\nUnit, Cawangan'})}</div>`).join('')}<label class="f">Fon<select id="font" data-p="font">${['Times New Roman','Arial'].map(v=>`<option ${S.font===v?'selected':''}>${v}</option>`).join('')}</select></label>`)
- +D('siap','Semak dan muat turun',`<p id="akhirN" style="margin:0"></p><div class="bar"><button class="main" type="button" data-a="muat">Muat turun Word</button>${act('salinW','Salin untuk Word')}</div><p class="nota">Selepas muat turun, baca sekali lagi dalam Word, sertakan lampiran dan hantar untuk tandatangan.</p>`);
+ +D('siap','Semak dan muat turun',`<p id="akhirN" style="margin:0"></p><div class="bar"><button class="main" type="button" data-a="muat">Muat turun Word</button>${act('salinW','Salin untuk Word')}</div><p class="nota">Selepas muat turun, baca sekali lagi dalam Word, sertakan lampiran dan hantar untuk tandatangan.</p>${MB_URL&&!bingkai?`<p class="nota">Ada masalah atau cadangan? ${act('mb','Beri maklum balas')}</p>`:''}`);
  scrollTo(0,y);kemas()}
 let jam;function kemas(lambat){const j=jumlah();$('#jm').textContent=rm(j);$('#jp').textContent=j?'Ringgit Malaysia: '+perkataan(j):'Isi bilangan dan kadar';
  document.querySelectorAll('[data-kira]').forEach(e=>e.textContent=S.kos[e.dataset.kira]?kiraan(S.kos[e.dataset.kira]):'');
@@ -291,7 +297,7 @@ bor.addEventListener('paste',e=>{const d=e.target.dataset?.sel;if(!d)return;cons
  R.forEach((r,a)=>{l.r[n+a]??=l.c.map(()=>'');r.forEach((c,b)=>{if(q+b<l.c.length)l.r[n+a][q+b]=c.trim()})});lukis();toast(R.length+' baris ditampal.',lama)});
 bor.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,lama=(kumpulan(),clone(S));let pesan='';
  if(a==='tok'){const t=akhir&&document.getElementById(akhir);if(!t)return toast('Klik dahulu tempat dalam teks yang hendak disisipkan.');t.focus();t.setRangeText('{'+b.dataset.k+'}',t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}));return}
- if(a==='ke')return keLangkah(b.dataset.k);if(a==='muat')return $('#bWord').click();if(a==='salinW')return $('#bSalin').click();
+ if(a==='ke')return keLangkah(b.dataset.k);if(a==='mb')return bukaMB();if(a==='muat')return $('#bWord').click();if(a==='salinW')return $('#bSalin').click();
  if(a==='ai')return draf();
  if(a==='arah'){if(!ringkas.trim())return toast('Tulis dahulu permohonan di nombor 1.');return salinTeks(arahan()).then(ok=>toast(ok?'Arahan disalin. Sekarang buka ChatGPT atau Gemini dan tampal.':'Arahan tidak dapat disalin dalam pelayar ini.'))}
  if(a==='masuk'){const r=bacaJson(jawab);if(!r||!masuk(r))return toast('Jawapan tidak lengkap. Salin semua jawapan AI dari awal hingga akhir, kemudian tampal semula.');jawab='';pesan='Draf dimasukkan. Semak setiap fakta.'}
@@ -385,6 +391,17 @@ $('#bSenarai').onclick=()=>{senarai();$('#dSimpan').showModal()};$('#mTutup').on
 $('#mList').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const x=baca(),d=x.find(q=>q.id===b.dataset.i);if(!d)return senarai();
  if(b.dataset.m==='padam'){if(!b.dataset.ya){b.dataset.ya=1;b.textContent='Pasti padam?';return}tulis(x.filter(q=>q!==d));if(S.id===d.id)S.id=null;return senarai()}
  const lama=clone(S);S=d.S;if(b.dataset.m==='salin')S.id=null;$('#dSimpan').close();lukis();toast(b.dataset.m==='salin'?'Salinan dibuka.':'Kertas kerja dibuka.',lama)};
+
+/* ---------- maklum balas: dihantar ke Google Sheet melalui Apps Script ---------- */
+const MB_URL='https://script.google.com/macros/s/AKfycbwvp7-DDbYfCHVmAiJclxSooMwgf0xsmzYskHsLucRdn7f1C3X2ZztJKILo1mCnft4-PA/exec';
+let mbJ='Masalah';const mbAda=!!MB_URL&&!bingkai;$('#bMB').hidden=!mbAda;
+const bukaMB=()=>{$('#mbR').hidden=true;$('#dMB').showModal();$('#mbK').focus()};$('#bMB').onclick=bukaMB;$('#mbX').onclick=()=>$('#dMB').close();
+document.querySelectorAll('[data-j]').forEach(b=>{if(b.closest('#dMB'))b.onclick=()=>{mbJ=b.dataset.j;document.querySelectorAll('#dMB [data-j]').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
+$('#fMB').onsubmit=async e=>{e.preventDefault();const h=$('#mbH'),ralat=t=>{$('#mbR').textContent=t;$('#mbR').hidden=false};if($('#mbK').value.trim().length<3)return ralat('Tulis komen dahulu.');
+ h.disabled=true;h.textContent='Menghantar…';$('#mbR').hidden=true;const d=document.querySelector('#borang details[open]')?.dataset.d;
+ try{const j=await(await fetch(MB_URL,{method:'POST',body:JSON.stringify({jenis:mbJ,komen:$('#mbK').value,nama:$('#mbN').value,emel:$('#mbE').value,laman:$('#mbL').value,langkah:d==='ai'?'Draf dengan AI':d?(noL(d)+1)+'. '+LK[noL(d)][1]:'',kertas:TPL[S.tpl].n,peranti:innerWidth<941?'Telefon / tablet':'Komputer'})})).json();
+  if(!j.ok)throw j;$('#mbK').value='';$('#dMB').close();toast('Terima kasih. Maklum balas sudah dihantar.')}
+ catch(x){ralat(x?.sebab==='sibuk'?'Terlalu banyak maklum balas buat masa ini. Cuba lagi sebentar lagi.':'Maklum balas tidak dapat dihantar. Semak internet dan cuba lagi. Komen masih ada di sini.')}h.disabled=false;h.textContent='Hantar'};
 
 /* ---------- tour ---------- */
 const TR=[[null,'Siapkan kertas kerja dalam 7 langkah','Tour ini mengambil masa kurang seminit. Ia menunjukkan tempat mula, tempat mengisi dan cara mendapatkan fail Word.'],
