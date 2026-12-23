@@ -33,11 +33,12 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cy);
 <style>
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px clamp(14px,2.5vw,32px)}
 header h1{font-size:clamp(21px,3vw,30px);margin-right:auto}
+#kePortal{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:10px;color:var(--ink);text-decoration:none}#kePortal[hidden]{display:none}#kePortal:hover{border-color:var(--em)}#kePortal:focus-visible{outline:3px solid var(--em);outline-offset:2px}
 .tabs{display:none;gap:6px;width:100%}.tabs button{flex:1}.tabs [aria-pressed=true]{border-color:var(--cy);color:var(--cy)}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;padding:0 clamp(14px,2.5vw,32px) 40px;align-items:start}
 @media(max-width:940px){.tabs{display:flex}main{grid-template-columns:minmax(0,1fr)}body[data-v=isi] #kanan,body[data-v=lihat] #borang{display:none}}
 </style>
-<header><h1>Penjana <span style="color:var(--em)">Kertas Kerja</span></h1>
+<header><a id="kePortal" hidden>← Kembali ke portal</a><h1>Penjana <span style="color:var(--em)">Kertas Kerja</span></h1>
 <button id="bMB" hidden>Maklum balas</button><button id="bTour">Panduan</button><button id="bSenarai">Tersimpan</button><button id="bSimpan">Simpan</button><button id="bCetak" hidden>Cetak / PDF</button><button id="bSalin">Salin untuk Word</button><button id="bWord" class="main">Muat turun Word</button>
 <div class="tabs"><button data-v="isi" aria-pressed="true">Isi borang</button><button data-v="lihat" aria-pressed="false">Pratonton</button></div></header>
 <main>
@@ -451,4 +452,7 @@ self.claude?.hot?.snapshot?.(()=>({S,ringkas,jawab}));
 self.claude?.hot?.ready?claude.hot.ready(mula):mula(self.claude?.hot?.data);
 document.fonts?.ready.then(()=>susun());
 }
-</script></body></html>
+</script><script>{const P='/BKT-SMART-OFFICE/',b=document.getElementById('kePortal');
+// Butang hanya muncul jika portal hidup pada laman yang sama
+if(location.hostname==='faraanna.github.io')fetch(P,{method:'HEAD'}).then(r=>{if(r.ok){b.href=P;b.hidden=false}}).catch(()=>{});}</script>
+</body></html>
