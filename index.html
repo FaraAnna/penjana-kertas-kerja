@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penjana Kertas Kerja</title>
+<meta name="claude:search" content="Aplikasi penjana kertas kerja rasmi dalam Bahasa Melayu mengikut templat jadual 11 perkara. Pengguna memilih jenis kertas kerja, mengisi butiran, kos dan lampiran, melihat pratonton A4 secara langsung, kemudian memuat turun fail Word. Rupa gelap biru laut dan sian dengan kertas putih. Nama lain: paperwork generator, borang kertas kerja, permohonan peruntukan.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Orbitron:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#070b14;--pn:#0e1626;--fld:#131e33;--ln:#26364f;--ink:#e8f1fa;--mut:#a3b5cb;--cy:#22d3ee;--te:#2dd4bf;--wr:#fbbf6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;background:radial-gradient(700px 420px at 12% -5%,#22d3ee24,transparent),radial-gradient(700px 500px at 95% 10%,#2dd4bf1c,transparent),linear-gradient(#22d3ee0a 1px,transparent 1px) 0 0/36px 36px,linear-gradient(90deg,#22d3ee0a 1px,transparent 1px) 0 0/36px 36px,var(--bg)}
+h1,h2{font-family:Orbitron,sans-serif;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--ln);border-radius:8px;background:var(--fld);cursor:pointer}
+button:hover{border-color:var(--cy)}button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--cy);color:#04222a;border-color:var(--cy);font-weight:600}
+button.sm{min-height:38px;padding:4px 11px;font-size:14px}
+input,textarea,select{width:100%;min-height:44px;padding:9px 11px;background:var(--fld);border:1px solid var(--ln);border-radius:7px}
+textarea{resize:vertical;field-sizing:content;display:block}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cy);flex:none}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}::placeholder{color:#7f93ab}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px clamp(14px,2.5vw,32px)}
+header h1{font-size:clamp(21px,3vw,30px);margin-right:auto}
+.tabs{display:none;gap:6px;width:100%}.tabs button{flex:1}.tabs [aria-pressed=true]{border-color:var(--cy);color:var(--cy)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;padding:0 clamp(14px,2.5vw,32px) 40px;align-items:start}
+@media(max-width:940px){.tabs{display:flex}main{grid-template-columns:minmax(0,1fr)}body[data-v=isi] #kanan,body[data-v=lihat] #borang{display:none}}
+</style>
+<header><h1>Penjana Kertas Kerja</h1>
+<button id="bTour">Panduan</button><button id="bSenarai">Tersimpan</button><button id="bSimpan">Simpan</button><button id="bCetak" hidden>Cetak / PDF</button><button id="bSalin">Salin untuk Word</button><button id="bWord" class="main">Muat turun Word</button>
+<div class="tabs"><button data-v="isi" aria-pressed="true">Isi borang</button><button data-v="lihat" aria-pressed="false">Pratonton</button></div></header>
+<main>
+<style>
+#borang details{background:var(--pn);border:1px solid var(--ln);border-radius:12px;margin-bottom:12px}
+#borang summary{padding:13px 16px;cursor:pointer;font-weight:600;font-size:17px}
+.isi{padding:2px 16px 16px;display:grid;gap:12px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut);align-content:start}label.f>*{font-size:16px;color:var(--ink)}
+.nota{font-size:14px;color:var(--mut);margin:0}
+.jenis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}.jenis button{text-align:left;line-height:1.3}.jenis [aria-pressed=true]{border-color:var(--cy);background:#0d2b3a}
+.kad{border:1px solid var(--ln);border-radius:9px;padding:11px;display:grid;gap:9px;background:#0a1120}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bar b{margin-right:auto;font:500 14px "IBM Plex Mono",monospace;color:var(--te)}
+.kv{display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,2.4fr) 40px;gap:6px}
+.kos{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.ent{display:grid;gap:8px;border-top:1px dashed var(--ln);padding-top:9px}
+.jum{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between;border-top:1px solid var(--ln);padding-top:10px}.jum strong{font:700 24px Orbitron,sans-serif;color:var(--cy)}
+.x{padding:0;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;position:sticky;top:0;background:var(--pn);padding:8px 0;z-index:2}.chips button{font:500 13px "IBM Plex Mono",monospace;min-height:36px;padding:3px 9px;color:var(--cy)}
+.grid{overflow-x:auto;max-height:440px}.grid table{border-collapse:collapse;width:100%;min-width:430px}.grid td,.grid th{padding:2px;vertical-align:top}.grid td:first-child{width:34px;text-align:center;font-size:14px;color:var(--mut);padding-top:9px}.grid td:last-child,.grid th:last-child{width:42px}
+.grid textarea,.grid input{min-height:38px;padding:6px 8px;font-size:16px;border-radius:4px}.grid th input{font-weight:600;color:var(--cy)}
+.cek{display:flex;gap:9px;align-items:center;min-height:36px}
+#semak{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px 16px;margin-bottom:12px}#semak ul{margin:6px 0 0;padding-left:20px;font-size:15px}#semak.ada{border-color:var(--wr)}#semak.ada b{color:var(--wr)}#semak:not(.ada) b{color:var(--te)}
+@media(min-width:941px){#kanan{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-gutter:stable}}
+.pg{position:relative;width:794px;height:1123px;background:#fff;color:#000;margin:0 0 18px;font-size:14.667px;line-height:1.15;overflow:hidden}
+.bd{position:absolute;left:80px;top:66px;width:634px}
+.pg mark{background:#ffe27a;color:#000}.pg p{margin:0;overflow-wrap:break-word}
+.pg table{border-collapse:collapse;table-layout:fixed}.pg td,.pg th{border:1px solid #000;padding:6.6px;vertical-align:top;overflow-wrap:break-word}
+.pg .dt td,.pg .dt th{padding:3px 6px}.pg .dt th{background:#d9d9d9;text-align:left}.pg .dt td:first-child,.pg .dt th:first-child{text-align:center}
+.pg .dt{margin-bottom:6px}
+dialog{background:var(--pn);color:var(--ink);border:1px solid var(--cy);border-radius:14px;padding:18px;width:min(680px,94vw);max-height:88vh}dialog::backdrop{background:#02050bcc}dialog h2{font-size:20px;margin-bottom:12px}
+.lst{max-height:50vh;overflow:auto;margin:10px 0}.lst .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--ln)}.lst small{display:block;color:var(--mut);font-size:13px}.lst .r>span{flex:1 1 200px}
+#toast{position:fixed;left:12px;right:12px;margin:auto;width:fit-content;bottom:20px;background:#123244;border:1px solid var(--cy);border-radius:10px;padding:10px 16px;display:flex;gap:12px;align-items:center;z-index:9}#toast button{flex:none}
+#borang summary{display:flex;align-items:center;gap:10px;list-style:none}#borang summary::-webkit-details-marker{display:none}
+.no{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 15px Orbitron,sans-serif;border:2px solid var(--cy);color:var(--cy)}
+details[open]>summary .no{background:var(--cy);color:#04222a}.siap .no{border-color:var(--te);background:var(--te);color:#04222a}
+.lc{margin-left:auto;font-weight:500;font-size:13px;color:var(--wr);text-align:right}.siap .lc{color:var(--te)}.lc.n{color:var(--mut)}
+.lai{margin:0;padding:0;list-style:none;counter-reset:l;display:grid;gap:16px}.lai>li{counter-increment:l;position:relative;padding-left:40px;display:grid;gap:7px;justify-items:start}.lai>li::before{content:counter(l);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:#0d2b3a;color:var(--cy);display:grid;place-items:center;font-weight:600}
+.lai a{color:var(--cy);display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border:1px solid var(--ln);border-radius:8px;text-decoration:none;font-size:14px}.lai a:hover{border-color:var(--cy)}.atau{border-top:1px solid var(--ln);padding-top:13px}
+.mula{margin:0 0 12px;color:var(--mut);font-size:15px}.mula b{color:var(--ink)}
+.lj{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-top:1px solid var(--ln);padding-top:12px}.lj :last-child{margin-left:auto}
+#semak .cr{min-height:34px;padding:2px 9px;font-size:14px;margin:3px 4px 3px 0;border-color:#6b5a35;color:#ffe0a8}#semak li{margin-top:5px}
+#kertas mark{cursor:pointer}#kertas mark:hover{outline:2px solid #0891b2}
+#tour{position:fixed;inset:0;z-index:20}#spot{position:fixed;border:2px solid var(--cy);border-radius:12px;box-shadow:0 0 0 9999px #02050bcc}
+#tk{position:fixed;width:min(350px,calc(100vw - 24px));background:#123244;border:1px solid var(--cy);border-radius:14px;padding:16px;display:grid;gap:10px}#tk h2{font-size:18px;line-height:1.3}#tk p{margin:0}#tk .bar span{margin-right:auto;font-size:14px;color:var(--mut)}
+#ukur{position:absolute;left:-9999px;top:0;visibility:hidden}
+@page{size:A4;margin:0}
+@media print{html,body{background:#fff!important}header,#borang,#semak,#toast,#tour,dialog{display:none!important}main,#kanan{display:block!important;padding:0;max-height:none!important;overflow:visible!important;position:static!important}.pg{zoom:1!important;margin:0;break-after:page}.pg:last-child{break-after:auto}.pg mark{background:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<section id="borang" aria-label="Borang kertas kerja"></section>
+<section id="kanan" aria-label="Pratonton"><div id="semak" role="status"></div><div id="kertas"></div></section>
+</main>
+<dialog id="dSimpan"><h2>Kertas kerja tersimpan</h2><p class="nota">Disimpan dalam pelayar peranti ini sahaja. Orang lain tidak dapat melihatnya. Simpanan hilang jika data pelayar dipadam, jadi muat turun Word untuk salinan kekal.</p><div class="lst" id="mList"></div><button id="mTutup">Tutup</button></dialog>
+<div id="toast" role="status" hidden><span></span><button class="sm">Buat asal</button></div>
+<div id="tour" hidden><div id="spot"></div><div id="tk" role="dialog" aria-modal="true" aria-labelledby="tj"><h2 id="tj"></h2><p id="ti"></p><div class="bar"><span id="tn"></span><button class="sm" id="tL">Langkau</button><button class="sm" id="tB">Kembali</button><button class="sm main" id="tS">Seterusnya</button></div></div></div>
+<div id="ukur"></div>
+<datalist id="dlSkop"><option value="Upskilling / Reskilling"></datalist>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clone=o=>JSON.parse(JSON.stringify(o));
+const BLN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'],HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const isoHari=()=>{const d=new Date,p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+function julat(a,b){const x=pd(a),y=pd(b);if(!x)return'';const L=d=>d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear();
+ if(!y||+y===+x)return L(x)+' ('+HARI[x.getDay()]+')';const h=' ('+HARI[x.getDay()]+' – '+HARI[y.getDay()]+')';
+ if(x.getFullYear()!==y.getFullYear())return L(x)+' – '+L(y)+h;
+ if(x.getMonth()!==y.getMonth())return x.getDate()+' '+BLN[x.getMonth()]+' – '+L(y)+h;
+ return x.getDate()+' – '+L(y)+h}
+
+/* ---------- wang: semua kiraan dalam sen ---------- */
+const nom=s=>{const n=parseFloat(String(s??'').replace(/,/g,''));return isFinite(n)?n:NaN};
+const rm=sen=>'RM'+(sen/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const jumItem=k=>{const a=nom(k.q),b=Math.round(nom(k.k)*100),c=String(k.n).trim()?nom(k.n):1,t=Math.round(a*b*c);return isFinite(t)?t:null};
+const huruf=i=>(i>25?String.fromCharCode(96+Math.floor(i/26)):'')+String.fromCharCode(97+i%26);
+/* satu kumpulan = satu jenis kos; satu kumpulan boleh ada banyak entri */
+function kumpulan(){const G=[];S.kos.forEach(k=>{k.d??='';if(!k.g){const t=String(k.p||'').trim(),x=t&&S.kos.find(q=>q!==k&&q.g&&q.p.trim()===t);k.g=x?x.g:'g'+Math.random().toString(36).slice(2,8)}const g=G.find(q=>q.g===k.g);g?g.e.push(k):G.push({g:k.g,p:k.p,e:[k]})});return G}
+const jumKump=g=>g.e.some(k=>jumItem(k)===null||(!String(k.n).trim()&&String(k.m).trim()))?null:g.e.reduce((a,k)=>a+jumItem(k),0);
+const metaKos=p=>{const j=JK.find(j=>j[1].test(p));return j?j.slice(3):['Nama / butiran','Tambah entri',0]};
+const namaLamp=()=>{for(const l of S.lamp)if(l.t==='t'){const q=l.c.findIndex(c=>/^nama/i.test(c.trim()));if(q>=0)return isiBaris(l).map(r=>String(r[q]||'').trim()).filter(Boolean)}return[]};
+const jumlah=()=>S.kos.reduce((a,k)=>a+(jumItem(k)||0),0);
+const SA=['','Satu','Dua','Tiga','Empat','Lima','Enam','Tujuh','Lapan','Sembilan','Sepuluh','Sebelas'];
+function sebut(n){if(n<12)return SA[n];if(n<20)return SA[n-10]+' Belas';
+ const g=(d,nama,se)=>{const a=Math.floor(n/d),b=n%d;return((a===1&&se)?se:sebut(a)+' '+nama)+(b?' '+sebut(b):'')};
+ if(n<100)return g(10,'Puluh');if(n<1000)return g(100,'Ratus','Seratus');if(n<1e6)return g(1000,'Ribu','Seribu');if(n<1e9)return g(1e6,'Juta');return g(1e9,'Bilion')}
+const perkataan=sen=>{const r=Math.floor(sen/100),s=sen%100;return[r?sebut(r):'',s?(r?'dan ':'')+'Sen '+sebut(s):''].filter(Boolean).join(' ')+' Sahaja'};
+
+/* ---------- templat 11 perkara ---------- */
+const TJ='Cadangan {perkara}, di bawah {peruntukan} Kenaan Kod: {kod}.';
+const TT='Kertas kerja ini dikemukakan bagi memohon pertimbangan dan kelulusan untuk {perkara}, melibatkan {sasaran}.';
+const TP='Kertas kerja ini dikemukakan kepada {pelulus} bagi mendapat pertimbangan dan kelulusan untuk {perkara}, dengan anggaran kos sebanyak **{jumlah} (Ringgit Malaysia: {perkataan})** di bawah {peruntukan} Kenaan Kod: {kod}.';
+const KV=(...r)=>r.map(([k,v])=>({k,v})),K=(p,u,n='',m='')=>({p,d:'',q:'',u,k:'',n,m}),L=(j,c,n=3,d=0)=>({t:'t',j,c,d,r:Array.from({length:n},()=>c.map(()=>''))});
+const PROG=[['Tarikh Program','{tarikh}'],['Masa','{masa}'],['Tempat','{tempat}']];
+/* jenis kos: [label butang, corak nama, baris kos yang ditambah] */
+const JK=[['TnT (mileage / tol)',/mileage|\btol\b|tambang|pengangkutan/i,[K('TnT: Mileage','kenderaan','','km'),K('TnT: Tol','kenderaan','','perjalanan')],'Nama / laluan','Tambah orang',1],
+['Penginapan (bermalam)',/penginapan/i,[K('Penginapan','bilik','','malam')],'Nama / jenis bilik','Tambah bilik atau kadar',1],
+['Yuran penyertaan',/yuran (penyertaan|pendaftaran)/i,[K('Yuran Penyertaan','org')],'Nama / kategori yuran','Tambah kategori yuran',0],
+['Penceramah / fasilitator',/penceramah|fasilitator/i,[K('Bayaran Penceramah / Fasilitator','org','','jam')],'Nama','Tambah penceramah / fasilitator',1],
+['Syarikat pemberi kursus',/syarikat|yuran kursus/i,[K('Bayaran kepada Syarikat Pemberi Kursus','pakej')],'Nama syarikat / modul','Tambah syarikat atau modul',0],
+['Makan dan minum',/makan/i,[K('Makan dan Minum','org','','hari')],'Butiran (contoh: sarapan)','Tambah hidangan atau kumpulan',0],
+['Pakej seminar (tidak bermalam)',/pakej seminar/i,[K('Pakej Seminar','org','','hari')],'Nama pakej','Tambah pakej',0]];
+const TPL={
+penceramah:{n:'Jemputan penceramah',eg:'menjemput dua (2) orang penceramah luar daripada [institusi] untuk menyampaikan sesi perkongsian ilmu berkaitan [topik]',skop:'Upskilling / Reskilling',
+ tujuan:TT+'\nSesi ini bertujuan mendedahkan peserta kepada pengetahuan dan amalan terbaik berkaitan [topik], selaras dengan [dasar atau hala tuju berkaitan].',
+ just:'Mendedahkan {sasaran} kepada konsep dan amalan [topik] berdasarkan pengalaman dan kepakaran penceramah.\nMemperoleh input dan perkongsian pengalaman daripada pakar untuk diadaptasi dalam konteks [bidang kerja atau pusat].\nMenyokong peningkatan kompetensi peserta selaras dengan [dasar atau hala tuju berkaitan].',
+ laks:KV(...PROG),kos:[K('Honorarium Penceramah','org','','jam')],lamp:[L('Senarai Penceramah Jemputan',['Nama','Jawatan/Fakulti','Institusi'],2),L('Jadual Program',['Masa','Aktiviti','Pengendali'],4,1)]},
+pertandingan:{n:'Penyertaan pertandingan',eg:'menyertai [nama pertandingan] anjuran [penganjur]',skop:'',
+ tujuan:TT+'\nPenyertaan ini bertujuan mengetengahkan [produk atau inovasi] serta memberi pendedahan kepada peserta di peringkat [peringkat pertandingan].',
+ just:'Memberi peluang kepada {sasaran} mempamerkan inovasi dan kepakaran di peringkat [peringkat pertandingan].\nMeningkatkan keterlihatan dan jaringan [nama pusat] bersama institusi serta industri.\nMenggalakkan budaya inovasi dalam kalangan warga [nama pusat].',
+ laks:KV(...PROG),kos:[K('Yuran Penyertaan','org')],lamp:[L('Senarai Peserta',['Nama','Jawatan','Pusat'],3),L('Senarai Tajuk Projek',['Tajuk Projek','Kategori','Ketua Kumpulan'],2)]},
+kursus:{n:'Anjur kursus atau bengkel',eg:'menganjurkan [nama kursus atau bengkel]',skop:'Upskilling / Reskilling',
+ tujuan:TT+'\nKursus ini bertujuan melengkapkan peserta dengan kemahiran [kemahiran utama] bagi [kegunaan di tempat kerja].',
+ just:'Meningkatkan kompetensi {sasaran} dalam [kemahiran utama].\nMemenuhi keperluan [keperluan atau jurang kemahiran yang dikenal pasti].\nPeserta dijangka menghasilkan [hasil kursus] yang boleh digunakan di pusat masing-masing.',
+ laks:KV(...PROG,['Bilangan Peserta','[bilangan] orang']),kos:[K('Honorarium Fasilitator','org','','jam'),K('Makan dan Minum Peserta','org','','hari')],lamp:[L('Senarai Peserta',['Nama','Jawatan','Pusat'],3),L('Jadual Program',['Masa','Aktiviti','Pengendali'],5)]},
+conference:{n:'Hadir conference atau seminar',eg:'menghantar dua (2) orang pegawai menghadiri [nama conference] anjuran [penganjur]',skop:'Upskilling / Reskilling',
+ tujuan:TT+'\nPenyertaan ini bertujuan mendedahkan peserta kepada perkembangan terkini dalam bidang [bidang conference] serta [membentangkan kertas bertajuk ... / hadir sebagai peserta].',
+ just:'Conference ini memberi tumpuan kepada [tema conference], yang berkait terus dengan tugas {sasaran}.\nPeserta berpeluang membina jaringan dengan [institusi atau industri yang terlibat] bagi tujuan [kerjasama yang disasarkan].\nPengetahuan yang diperoleh akan dikongsi melalui [sesi perkongsian ilmu atau laporan] selepas program.\nPenyertaan ini menyokong [dasar atau hala tuju berkaitan].',
+ laks:KV(['Nama Conference','[nama conference]'],['Penganjur','[penganjur]'],['Tarikh','{tarikh}'],['Masa','{masa}'],['Tempat','{tempat}'],['Bentuk Penyertaan','[pembentang / peserta]'],['Hasil Selepas Program','[laporan atau sesi perkongsian ilmu]']),
+ kos:[K('Yuran Penyertaan','org')],lamp:[L('Senarai Peserta',['Nama','Jawatan','Pusat'],2),L('Atur Cara Conference',['Masa','Aktiviti','Lokasi'],4),{t:'x',j:'Brosur dan Sebut Harga Yuran',x:'[sertakan brosur rasmi dan sebut harga yuran daripada penganjur]'}]},
+sijil:{n:'Kursus dengan sijil kompetensi',eg:'menghantar dua (2) orang pensyarah mengikuti [nama kursus] bagi memperoleh [nama sijil kompetensi]',skop:'Upskilling / Reskilling',
+ tujuan:TT+'\nKursus ini bertujuan melayakkan peserta memperoleh [nama sijil kompetensi] yang dikeluarkan oleh [badan pensijilan].',
+ just:'Sijil kompetensi ini diperlukan oleh {sasaran} bagi [mengajar kursus atau menjalankan tugas berkaitan].\nBilangan pegawai yang memiliki sijil ini di [nama pusat] ialah [bilangan] orang, berbanding keperluan [bilangan] orang.\nPensijilan ini diiktiraf oleh [badan pengiktirafan] dan menyokong [program atau akreditasi berkaitan].\nPeserta yang lulus akan [melatih pensyarah lain atau menyelaras latihan berkaitan] di pusat.',
+ laks:KV(['Nama Kursus','[nama kursus]'],['Penyedia Latihan','[penyedia latihan]'],['Badan Pensijilan','[badan pensijilan]'],['Tarikh Kursus','{tarikh}'],['Masa','{masa}'],['Tempat','{tempat}'],['Tarikh Penilaian','[tarikh peperiksaan atau penilaian]'],['Syarat Kelayakan','[syarat kelayakan peserta]'],['Tempoh Sah Sijil','[tempoh sah laku]']),
+ kos:[K('Yuran Kursus','org'),K('Yuran Peperiksaan dan Pensijilan','org')],lamp:[L('Senarai Peserta',['Nama','Jawatan','Kelayakan Sedia Ada'],2),L('Jadual Kursus',['Masa','Aktiviti','Lokasi'],4),{t:'x',j:'Brosur, Silibus dan Sebut Harga',x:'[sertakan brosur, silibus dan sebut harga daripada penyedia latihan]'}]},
+perolehan:{n:'Perolehan peralatan',eg:'membuat perolehan [nama peralatan atau perkhidmatan]',skop:'',
+ tujuan:TT+'\nPerolehan ini bertujuan [kegunaan peralatan atau perkhidmatan].',
+ just:'Peralatan sedia ada [keadaan atau kekurangan semasa].\nPerolehan ini diperlukan bagi menyokong [aktiviti atau program] yang melibatkan {sasaran}.\nSpesifikasi yang dipilih menepati keperluan [keperluan teknikal].',
+ laks:KV(['Kaedah Perolehan','[kaedah perolehan]'],['Tarikh Diperlukan','{tarikh}'],['Lokasi Penempatan','{tempat}']),kos:[K('[nama item]','unit')],lamp:[L('Spesifikasi Peralatan',['Item','Spesifikasi','Kuantiti'],3)]},
+kosong:{n:'Kertas kerja kosong',eg:'[perkara yang dimohon]',skop:'',tujuan:TT,just:'[justifikasi permohonan]',laks:KV(...PROG),kos:[K('[perkara kos]','unit')],lamp:[]}};
+const asas=()=>({id:null,h1:'MAJLIS AMANAH RAKYAT (MARA)',h2:'BAHAGIAN KEMAHIRAN DAN TEKNIKAL',pusat:'BKT (CAWANGAN PENGAJIAN)',font:'Times New Roman',
+ a:{perkara:'',sasaran:'',peruntukan:'Peruntukan Belanja Pembangunan Industry Boot Camp (IBC)',kod:'',pelulus:'Pengarah Bahagian Kemahiran dan Teknikal (BKT) MARA',mula:'',tamat:'',masa:'',tempat:''},
+ tt:[{l:'Disediakan oleh',n:'',j:''},{l:'Disemak oleh',n:'',j:'TIMBALAN PENGARAH I (PENGAJIAN)'},{l:'Disahkan oleh',n:'',j:'PENGARAH BAHAGIAN KEMAHIRAN DAN TEKNIKAL'}]});
+const guna=(s,k)=>{const {n,eg,...t}=clone(TPL[k]);return Object.assign(s,{tajuk:TJ,penutup:TP},t,{tpl:k})};
+const baharu=k=>{const n=asas();if(S){for(const x of['h1','h2','pusat','font'])n[x]=S[x];n.tt=clone(S.tt);n.a.peruntukan=S.a.peruntukan;n.a.pelulus=S.a.pelulus}return guna(n,k)};
+let S=null;S=baharu('penceramah');
+const CONTOH={a:{perkara:'menjemput dua (2) orang penceramah luar daripada Universiti Contoh untuk menyampaikan sesi perkongsian ilmu secara dalam talian berkaitan Open Educational Resources (OER)',sasaran:'pensyarah dan Penyelaras Pembelajaran Digital di semua pusat',kod:'000-000-000-00000',mula:'2027-02-17',tamat:'',masa:'10.00 pagi – 12.00 tengah hari',tempat:'Dalam talian (Microsoft Teams)'},
+ tujuan:TT+'\nSesi ini bertujuan mendedahkan peserta kepada pengetahuan dan amalan terbaik berkaitan OER, selaras dengan usaha memperkukuh pembangunan kandungan digital di pusat.',
+ just:'Mendedahkan peserta kepada konsep dan amalan OER berdasarkan pengalaman dan kepakaran penceramah.\nMemperoleh input daripada pakar untuk diadaptasi dalam pembangunan kandungan digital di pusat.\nPelaksanaan secara dalam talian membolehkan penyertaan serentak semua pusat tanpa kos perjalanan dan penginapan.',
+ kos:[{p:'Honorarium Penceramah',q:'2',u:'org',k:'200',n:'1',m:'jam'}],
+ lamp:[{t:'t',d:0,j:'Senarai Penceramah Jemputan',c:['Nama','Jawatan/Fakulti','Institusi'],r:[['Penceramah Contoh 1','Pensyarah Kanan','Universiti Contoh'],['Penceramah Contoh 2','Pensyarah','Universiti Contoh']]},{t:'t',d:1,j:'Jadual Program',c:['Masa','Aktiviti','Pengendali'],r:[['10.00 – 10.45 pagi','Sesi 1: Pengenalan kepada OER','Penceramah 1'],['10.45 – 11.00 pagi','Soal jawab','Urus setia'],['11.00 – 11.45 pagi','Sesi 2: Amalan OER dalam pengajaran','Penceramah 2'],['11.45 pagi – 12.00 tengah hari','Soal jawab dan penutup','Urus setia']]}],
+ pen:{n:'Nama Pegawai Contoh',j:'Jawatan (Gred)\nUnit, Cawangan'}};
+
+/* ---------- token dan model dokumen ---------- */
+const LBL={perkara:'perkara yang dimohon',sasaran:'kumpulan sasaran',peruntukan:'nama peruntukan',kod:'kod peruntukan',pelulus:'pihak yang meluluskan',tarikh:'tarikh',masa:'masa',tempat:'tempat',jumlah:'jumlah kos',perkataan:'jumlah dalam perkataan'};
+const lab=i=>String.fromCharCode(65+i),isiBaris=l=>l.r.filter(r=>r.some(c=>String(c).trim()));
+const nilai=k=>{const j=jumlah();return k==='tarikh'?julat(S.a.mula,S.a.tamat):k==='jumlah'?(j?rm(j):''):k==='perkataan'?(j?perkataan(j):''):String(S.a[k]||'').trim().replace(/\.$/,'')};
+const isi=s=>String(s??'').replace(/\{([a-z]+)\}/g,(m,k)=>k in LBL?nilai(k)||'\u0001'+LBL[k]+'\u0002':m);
+function runs(s,bold){const out=[],go=(t,b)=>t.split(/(\u0001[^\u0002]*\u0002|\[[^\]\n]+\])/).forEach(x=>{if(!x)return;const m=x[0]==='\u0001'||/^\[[^\]\n]+\]$/.test(x);out.push({t:x[0]==='\u0001'?'['+x.slice(1,-1)+']':x,b,m:m?1:0})});
+ isi(s).split(/(\*\*[^*]+\*\*)/).forEach(x=>x.length>4&&x.startsWith('**')&&x.endsWith('**')?go(x.slice(2,-2),true):go(x,!!bold));return out}
+const garis=s=>String(s||'').split('\n').filter(x=>x.trim());
+const kiraan=k=>{const q=String(k.q).trim()||'[bilangan]',r=isFinite(nom(k.k))?rm(Math.round(nom(k.k)*100)):'[kadar]',m=String(k.m).trim(),n=String(k.n).trim();
+ return`${q} ${k.u} x ${r}${m?'/'+m:''}${n||m?` x ${n||'[bilangan '+m+']'} ${m}`:''} : ${jumItem(k)!==null&&(n||!m)?rm(jumItem(k)):'[jumlah]'}`};
+function lebar(c,W){const w=c.map(x=>/NAMA|AKTIVITI|TAJUK|SPESIFIKASI/i.test(x)?38:/KUANTITI|HARI/i.test(x)?18:28),t=w.reduce((a,b)=>a+b,0),z=w.map(x=>Math.round(x/t*(W-650)));z[z.length-1]+=W-650-z.reduce((a,b)=>a+b,0);return[650,...z]}
+const jad=(l,W)=>{const r=isiBaris(l);return{k:'t',c:['Bil',...l.c],w:lebar(l.c,W),r:(r.length?r:[l.c.map(()=>'')]).map((x,n)=>[String(n+1),...l.c.map((_,q)=>x[q]||'')])}};
+function model(){
+ const p=(x,o={})=>({k:'p',r:runs(x,o.b),al:'both',af:100,...o}),ps=s=>{const g=garis(s);return(g.length?g:['']).map((x,i)=>p(x,{af:i<g.length-1?100:0}))},lk={al:'left',af:60};
+ const laks=S.laks.filter(r=>r.k||r.v).map(r=>p(`**${r.k||'[perkara]'} : **${r.v||'['+(r.k||'butiran').toLowerCase()+']'}`,{...lk}));
+ S.lamp.filter(l=>l.t==='t'&&l.d).forEach(l=>{laks.push(p(l.j+' :',{...lk,b:1}),jad(l,6340))});
+ const j=jumlah(),tt=(t,i)=>[p('____________________________________',{...lk,be:i?300:300}),...(t.n||!i?[p(t.n||'[nama penyedia]',{al:'left',af:20})]:[]),...garis(t.j||(i?'[jawatan]':'[jawatan dan gred]')).map((x,q,a)=>p(x,{al:'left',af:q<a.length-1?20:60})),p('Tarikh: ____________',{al:'left',af:0})];
+ const R=[['Tajuk Projek',ps(S.tajuk)],['Skop Projek',[p(S.skop||'[skop projek]',{af:0})]],['Tujuan / Perolehan',ps(S.tujuan)],['Justifikasi',ps(S.just)],['Cadangan Pelaksanaan',laks.length?laks:[p('[butiran pelaksanaan]')]],
+  ['Implikasi Kewangan',[...kumpulan().flatMap((g,i)=>{const t=`${i+1}) ${g.p||'[perkara kos]'}`,j=jumKump(g);if(g.e.length===1)return[p(`**${t}${g.e[0].d?' ('+g.e[0].d+')':''} : **${kiraan(g.e[0])}`,{al:'left'})];
+   return[p(`**${t} :**`,{al:'left',af:40}),...g.e.map((k,q)=>p(`${huruf(q)}) ${k.d||'[nama / butiran]'} : ${kiraan(k)}`,{al:'left',af:40,ind:300})),p(`Jumlah kecil : ${j===null?'[jumlah]':rm(j)}`,{al:'left',ind:300,b:1})]}),p('JUMLAH KESELURUHAN : '+(j?rm(j):'[jumlah kos]'),{al:'left',b:1,af:0})]],
+  ['Penutup',ps(S.penutup)],['Lampiran',S.lamp.length?S.lamp.map((l,i)=>p(`Lamp. ${lab(i)}: ${l.j||'[tajuk lampiran]'}`,lk)):[p('Tiada',{af:0})]],
+  ...S.tt.map((t,i)=>[t.l,tt(t,i),1])].map(([l,b,k],i)=>({n:i+1+'.',l,b,k}));
+ return{h:[p(S.h1,{al:'center',b:1,af:40}),p(S.h2,{al:'center',b:1,af:40}),p('PUSAT : '+(S.pusat||'[nama pusat]'),{al:'center',b:1,af:200})],R,
+  A:S.lamp.map((l,i)=>[p('Lampiran '+lab(i),{al:'left',b:1,af:200}),p(l.j||'[tajuk lampiran]',{al:'left',b:1,af:200}),...(l.t==='t'?[jad(l,9360)]:ps(l.x))])}}
+
+/* ---------- pratonton ---------- */
+const COL=[560,2240,6560],px=t=>t/15;
+const rh=r=>r.map(x=>{let t=esc(x.t).replace(/\n/g,'<br>');if(x.m)t='<mark>'+t+'</mark>';return x.b?'<b>'+t+'</b>':t}).join('');
+const ph=b=>`<p style="margin:${px(b.be||0)}px 0 ${px(b.af)}px ${px(b.ind||0)}px;text-align:${b.al==='both'?'justify':b.al}">${rh(b.r)||'&nbsp;'}</p>`;
+const trh=r=>`<tr>${r.map(c=>`<td>${rh(runs(c))||'&nbsp;'}</td>`).join('')}</tr>`;
+const thh=(b,r)=>`<table class="dt" style="width:${px(b.w.reduce((x,y)=>x+y))}px"><colgroup>${b.w.map(w=>`<col style="width:${px(w)}px">`).join('')}</colgroup><thead><tr>${b.c.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r}</tbody></table>`;
+const el=h=>{const t=document.createElement('template');t.innerHTML=h;return t.content.firstElementChild};
+function susun(){
+ const U=$('#ukur'),M=model();U.innerHTML='';let bd,host,jd;
+ const baru=()=>{const g=el(`<div class="pg" style="font-family:'${esc(S.font)}',${S.font==='Arial'?'Helvetica,sans-serif':'Times,serif'}"><div class="bd"></div></div>`);U.append(g);bd=host=g.firstChild;jd=null};
+ const lebih=()=>bd.offsetHeight>989;
+ const buka=(n,l)=>{if(!jd){jd=el(`<table style="width:624px"><colgroup>${COL.map(w=>`<col style="width:${px(w)}px">`).join('')}</colgroup><tbody></tbody></table>`);bd.append(jd)}const r=el(`<table><tbody><tr><td>${esc(n)}</td><td>${esc(l)}</td><td></td></tr></tbody></table>`).rows[0];jd.tBodies[0].append(r);host=r.cells[2]};
+ const letak=(x,row)=>{host.append(x);if(!lebih())return;const r=host.closest('tr'),awal=row&&host.children.length===1;if(awal&&jd.rows.length===1||!row&&bd.children.length===1)return;x.remove();if(awal)r.remove();baru();if(row)buka(awal?row.n:'',awal?row.l:'');host.append(x)};
+ const blok=(b,row)=>{if(b.k==='p')return letak(el(ph(b)),row);let t=el(thh(b,trh(b.r[0])));letak(t,row);b.r.slice(1).forEach(r=>{t.tBodies[0].insertAdjacentHTML('beforeend',trh(r));if(lebih()&&t.rows.length>2){t.tBodies[0].lastElementChild.remove();baru();if(row)buka('','');t=el(thh(b,trh(r)));host.append(t)}})};
+ baru();M.h.forEach(b=>blok(b));
+ M.R.forEach(r=>{buka(r.n,r.l);if(r.k)letak(el(`<div>${r.b.map(ph).join('')}</div>`),r);else r.b.forEach(b=>blok(b,r))});
+ M.A.forEach(A=>{baru();A.forEach(b=>blok(b))});
+ $('#kertas').replaceChildren(...U.childNodes);skala()}
+function skala(){const w=$('#kertas').clientWidth;if(w)document.querySelectorAll('#kertas .pg').forEach(p=>p.style.zoom=Math.min(1,w/794))}
+/* hanya lebar yang penting; skala mengubah tinggi, jadi tunggu bingkai seterusnya supaya pemerhati tidak berpusing */
+let lebarAkhir=0;const ro=new ResizeObserver(e=>{const w=Math.round(e[0].contentRect.width);if(w===lebarAkhir)return;lebarAkhir=w;requestAnimationFrame(skala)});ro.observe($('#kertas'));
+
+/* ---------- semakan ---------- */
+function semak(){
+ const R=[],M=model(),miss=new Set,lihat=b=>b.k==='p'?b.r.forEach(x=>x.m&&miss.add(x.t)):b.r.forEach(r=>r.forEach(c=>runs(c).forEach(x=>x.m&&miss.add(x.t))));
+ [...M.h,...M.R.flatMap(r=>r.b),...M.A.flat()].forEach(lihat);
+ const ik={};miss.forEach(t=>{const d=cari(t).d;(ik[d]??=[]).push(t)});
+ if(!S.kos.length)R.push('Tiada perkara kos dalam Implikasi Kewangan.');
+ S.lamp.forEach((l,i)=>{if(l.t==='t'){if(!isiBaris(l).length)R.push(`Jadual Lampiran ${lab(i)} masih kosong.`)}else if(!l.x.trim())R.push(`Lampiran ${lab(i)} masih kosong.`)});
+ const o=/\((\d+)\) orang/.exec(S.a.perkara);
+ if(o){const l=S.lamp.findIndex(l=>l.t==='t'&&l.c.some(c=>/^nama/i.test(c))),n=l<0?0:isiBaris(S.lamp[l]).length;if(n&&n!==+o[1])R.push(`Perkara yang dimohon menyebut ${o[1]} orang, tetapi Lampiran ${lab(l)} ada ${n} nama.`);
+  const g=kumpulan().find(g=>/penceramah|penyertaan|yuran/i.test(g.p)&&g.e.every(k=>/^(org|orang)$/i.test(k.u.trim())&&nom(k.q)>0)),b=g?g.e.reduce((a,k)=>a+nom(k.q),0):0;if(b&&b!==+o[1])R.push(`Perkara yang dimohon menyebut ${o[1]} orang, tetapi ${g.p} mengira ${b} orang.`)}
+ kumpulan().forEach(g=>{const n=g.e.map(k=>String(k.d||'').trim().toUpperCase()).filter(Boolean),d=[...new Set(n.filter((x,i)=>n.indexOf(x)!==i))];if(d.length)R.push(`Nama berulang dalam ${g.p}: ${d.join(', ')}.`)});
+ const ada=x=>S.kos.some(k=>x.test(k.p));if(ada(JK[1][1])&&ada(JK[6][1]))R.push('Penginapan dan Pakej Seminar (tidak bermalam) dipilih serentak. Pastikan kedua-duanya memang terlibat.');
+ if(ada(JK[5][1])&&ada(JK[6][1]))R.push('Makan dan Minum serta Pakej Seminar dipilih serentak. Semak sama ada pakej sudah termasuk makan.');
+ if(S.a.tamat&&S.a.tamat<S.a.mula)R.push('Tarikh tamat lebih awal daripada tarikh mula.');
+ if(S.a.mula&&S.a.mula<isoHari())R.push('Tarikh program sudah berlalu.');
+ const bl=Object.fromEntries(LK.map(l=>[l[0],(ik[l[0]]||[]).length]));bl.lamp+=S.lamp.filter(l=>l.t==='t'?!isiBaris(l).length:!l.x.trim()).length;if(!S.kos.length)bl.kos++;const tot=miss.size+R.length;
+ document.querySelectorAll('[data-lc]').forEach(x=>{const k=x.dataset.lc,n=noL(k);if(n<0)return;const v=k==='siap'?tot:bl[k];x.closest('details').classList.toggle('siap',!v);x.textContent=k==='jenis'?TPL[S.tpl].n:k==='siap'?(v?v+' perlu disemak':'Sedia'):v?v+' belum diisi':'Siap'});
+ $('#akhirN').textContent=tot?`Masih ada ${tot} perkara untuk disemak. Senarainya di atas pratonton. Fail tetap boleh dimuat turun sebagai draf.`:'Semua ruang sudah diisi. Kertas kerja sedia dimuat turun.';
+ const e=$('#semak');e.className=tot?'ada':'';e.innerHTML=tot?`<b>${tot} perkara perlu disemak</b><ul>${LK.filter(l=>ik[l[0]]).map(l=>`<li>Langkah ${noL(l[0])+1}, ${l[1]}:<br>${ik[l[0]].map(t=>`<button type="button" class="cr" data-cari="${esc(t)}">${esc(t.slice(1,-1))}</button>`).join('')}</li>`).join('')}${R.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<b>Semakan automatik lulus.</b> Baca sekali lagi sebelum dihantar untuk tandatangan.'}
+
+/* ---------- borang ---------- */
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],S),set=(p,v)=>{const k=p.split('.'),z=k.pop();k.reduce((o,x)=>o[x],S)[z]=v};
+const F=(p,l,o={})=>`<label class="f">${l}${o.ta?`<textarea id="${p}" data-p="${p}" rows="${o.ta}" ${o.tok?'class="tok"':''} placeholder="${esc(o.ph||'')}">${esc(get(p))}</textarea>`:`<input id="${p}" data-p="${p}" type="${o.type||'text'}" ${o.mode?`inputmode="${o.mode}"`:''} ${o.list?`list="${o.list}"`:''} value="${esc(get(p))}" placeholder="${esc(o.ph||'')}">`}</label>`;
+let AI=null,dl=null,ringkas='',jawab='',sibuk=false,buka={jenis:1};
+const LK=[['jenis','Pilih jenis'],['butir','Butiran utama'],['kos','Kos'],['teks','Ayat dan pelaksanaan'],['lamp','Lampiran'],['tt','Pengepala dan tandatangan'],['siap','Semak dan muat turun']],noL=k=>LK.findIndex(l=>l[0]===k);
+const D=(k,t,h)=>{const n=noL(k);return`<details data-d="${k}" ${buka[k]?'open':''}><summary><span class="no">${n<0?'AI':n+1}</span><span>${t}</span><span class="lc ${n<0?'n':''}" data-lc="${k}">${n<0?'Pilihan':''}</span></summary><div class="isi">${h}${n<0?'':`<div class="lj">${n?act('ke','Kembali',`data-k="${LK[n-1][0]}"`):act('ke','Draf dengan AI dahulu','data-k="ai"')}${n<LK.length-1?`<button class="main" type="button" data-a="ke" data-k="${LK[n+1][0]}">Seterusnya: ${LK[n+1][1]}</button>`:''}</div>`}</div></details>`};
+/* buka satu langkah sahaja, kemudian bawa pengguna ke situ */
+function keLangkah(k,skrol=true){document.querySelectorAll('#borang details').forEach(d=>{d.open=d.dataset.d===k;buka[d.dataset.d]=d.open});if(skrol){papar('isi');document.querySelector(`[data-d=${k}]`).scrollIntoView({block:'start'})}}
+/* cari ruang borang bagi satu tanda kuning */
+function cari(t){const s=t.slice(1,-1),E=id=>document.getElementById(id),h=(id,d,sel)=>({id,d:E(id)?.closest('[data-d]')?.dataset.d||d,sel});
+ const k=Object.keys(LBL).find(k=>LBL[k]===s);if(k==='tarikh')return h('a.mula','butir');if(k&&k in S.a)return h('a.'+k,'butir');
+ const kos=/^bilangan$/.test(s)?'q':/^bilangan /.test(s)?'n':s==='kadar'?'k':s==='nama / butiran'?'d':/^jumlah/.test(s)?'*':'';
+ if(s==='perkara kos'){const x=S.kos.find(k=>!k.p.trim());if(x)return h('g.'+x.g,'kos')}
+ if(kos){const G=kumpulan();for(let i=0;i<S.kos.length;i++){const x=S.kos[i],f=['q','k','n','d'].find(f=>(kos==='*'?f!=='d':f===kos)&&!String(x[f]).trim()&&(f!=='n'||x.m)&&(f!=='d'||G.find(g=>g.g===x.g).e.length>1));if(f)return h(`kos.${i}.${f}`,'kos')}if(kos==='*')return{d:'kos'}}
+ const tetap={'nama penyedia':'tt.0.n','jawatan dan gred':'tt.0.j','skop projek':'skop'}[s]||(s==='nama pusat'&&!S.pusat.trim()?'pusat':s==='jawatan'?'tt.'+Math.max(1,S.tt.findIndex((x,i)=>i&&!x.j.trim()))+'.j':'');if(tetap)return h(tetap,'butir');
+ if(s==='tajuk lampiran')return h(`lamp.${S.lamp.findIndex(l=>!l.j.trim())}.j`,'lamp');
+ for(const e of document.querySelectorAll('#borang [data-p],#borang [data-gp]'))if(e.type!=='checkbox'&&e.value.includes(t))return h(e.id,'teks',t);
+ return{d:'teks'}}
+function pergi(t){const c=cari(t);keLangkah(c.d);const e=c.id&&document.getElementById(c.id);if(!e)return;e.focus({preventScroll:true});e.scrollIntoView({block:'center'});if(c.sel){const i=e.value.indexOf(c.sel);if(i>=0)e.setSelectionRange(i,i+c.sel.length)}}
+$('#kertas').addEventListener('click',e=>{const m=e.target.closest('mark');if(m)pergi(m.textContent)});
+$('#semak').addEventListener('click',e=>{const b=e.target.closest('[data-cari]');if(b)pergi(b.dataset.cari)});
+const act=(a,t,x='')=>`<button class="sm" type="button" data-a="${a}" ${x}>${t}</button>`;
+function lukis(){
+ const y=scrollY;$('#borang').innerHTML='<p class="mula"><b>Ikut langkah 1 hingga 7.</b> Kertas kerja terisi sendiri dalam pratonton. Tanda kuning ialah ruang yang belum diisi; tekan tanda itu untuk terus ke tempatnya.</p>'+
+ D('jenis','Pilih jenis kertas kerja',`<div class="jenis">${Object.entries(TPL).map(([k,t])=>`<button type="button" data-a="tpl" data-k="${k}" aria-pressed="${S.tpl===k}">${t.n}</button>`).join('')}</div><div class="bar">${act('contoh','Isi dengan contoh')}${act('kosong','Mula baharu')}</div>`)
+ +D('ai','Draf dengan AI (tidak wajib)',`<p style="margin:0">Tak pasti nak tulis apa? Beritahu AI apa yang dimohon, dan AI tuliskan tujuan, justifikasi dan kos.</p>
+<ol class="lai"><li><b>Tulis permohonan dalam ayat biasa</b><textarea id="ringkas" rows="4" aria-label="Permohonan dalam ayat biasa" placeholder="Contoh: jemput 2 penceramah untuk webinar mikrokredensial bagi pensyarah semua pusat, 3 Mac 2027, 10 pagi hingga 12 tengah hari, dalam talian, RM200 sejam seorang">${esc(ringkas)}</textarea><p class="nota">Jangan masukkan nombor kad pengenalan, akaun bank atau maklumat sulit.</p></li>
+${AI?`<li><b>Tekan butang ini dan tunggu sebentar</b><button class="main" type="button" data-a="ai" ${sibuk?'disabled':''}>${sibuk?'AI sedang menulis…':'Tulis draf untuk saya'}</button><p class="nota">Borang akan terisi sendiri.</p></li></ol><p class="nota atau">Jika butang di atas tidak berjaya, guna ChatGPT atau Gemini:</p><ol class="lai">`:''}
+<li><b>Salin arahan untuk AI</b>${act('arah','Salin arahan')}<p class="nota">Permohonan tadi sudah dimasukkan ke dalam arahan ini.</p></li>
+<li><b>Buka ChatGPT atau Gemini, tampal dan hantar</b><span class="bar"><a href="https://chatgpt.com/" target="_blank" rel="noopener">Buka ChatGPT</a><a href="https://gemini.google.com/" target="_blank" rel="noopener">Buka Gemini</a></span></li>
+<li><b>Salin semua jawapan AI, kemudian tampal di sini</b><textarea id="jawab" rows="3" aria-label="Jawapan AI" placeholder="Tampal jawapan di sini">${esc(jawab)}</textarea><p class="nota">Jawapannya nampak seperti kod. Itu memang betul.</p></li>
+<li><b>Masukkan ke dalam borang</b><button class="${AI?'sm':'main'}" type="button" data-a="masuk">Isi borang dengan jawapan ini</button></li></ol>
+<p class="nota">Selepas itu, semak setiap fakta, tarikh dan kadar. Kod peruntukan, lampiran dan nama perlu diisi sendiri.</p><div class="lj">${act('ke','Kembali','data-k="jenis"')}${act('ke','Tak perlu AI, isi sendiri','data-k="butir"')}</div>`)
+ +D('butir','Butiran utama',`<p class="nota">Isi sekali sahaja. Butiran ini masuk sendiri ke Tajuk, Tujuan, Pelaksanaan dan Penutup.</p>${F('a.perkara','Perkara yang dimohon (mulakan dengan kata kerja)',{ta:3,ph:TPL[S.tpl].eg.replace(/[\[\]]/g,'')})}${F('a.sasaran','Kumpulan sasaran',{ph:'pensyarah di semua pusat'})}<div class="g2">${F('a.mula','Tarikh mula',{type:'date'})}${F('a.tamat','Tarikh tamat (jika lebih sehari)',{type:'date'})}</div><div class="g2">${F('a.masa','Masa',{ph:'9.00 pagi – 5.00 petang'})}${F('a.tempat','Tempat')}</div>${F('a.peruntukan','Nama peruntukan')}<div class="g2">${F('a.kod','Kenaan Kod')}${F('skop','Skop projek (Perkara 2)',{list:'dlSkop'})}</div>${F('a.pelulus','Dikemukakan kepada')}`)
+ +D('kos','Kos (Perkara 6)',`<p class="nota">Pilih kos yang terlibat sahaja. Kos yang tidak dipilih tidak keluar dalam kertas kerja.</p><div class="jenis">${JK.map(([n,x],i)=>`<button type="button" data-a="jk" data-i="${i}" aria-pressed="${S.kos.some(k=>x.test(k.p))}">${n}</button>`).join('')}</div>${kumpulan().map((g,n)=>{const[lb,tb,nm]=metaKos(g.p),byk=g.e.length>1;return`<div class="kad"><div class="bar"><b>Kos ${n+1}</b>${act('bg','Buang kos ini',`data-g="${g.g}"`)}</div><label class="f">Perkara<input id="g.${g.g}" data-gp="${g.g}" value="${esc(g.p)}"></label>${g.e.map((k,q)=>{const i=S.kos.indexOf(k);return`<div class="ent"><div class="bar" style="flex-wrap:nowrap;align-items:end"><div style="flex:1">${F(`kos.${i}.d`,(byk?huruf(q)+') ':'')+lb,{ph:byk?'':'jika perlu'})}</div>${byk?`<button class="x" style="width:44px" type="button" data-a="bk" data-i="${i}" aria-label="Buang entri ${huruf(q)}">×</button>`:''}</div><div class="kos">${F(`kos.${i}.q`,'Bilangan',{mode:'decimal'})}${F(`kos.${i}.u`,'Unit',{ph:'org'})}${F(`kos.${i}.k`,'Kadar (RM)',{mode:'decimal'})}${F(`kos.${i}.n`,k.m==='km'?'Jumlah km':'Tempoh',{mode:'decimal',ph:'jika ada'})}${F(`kos.${i}.m`,'Unit tempoh',{ph:'jam, hari'})}</div><p class="nota" data-kira="${i}"></p></div>`}).join('')}<div class="bar">${act('te',tb,`data-g="${g.g}" style="border-color:var(--cy)"`)}${nm&&namaLamp().length?act('nl','Masukkan nama dari lampiran',`data-g="${g.g}"`):''}</div>${byk?`<p class="nota" style="color:var(--te)" data-gj="${g.g}"></p>`:''}</div>`}).join('')}<div>${act('tk','Tambah kos lain')}</div><div class="jum"><strong id="jm"></strong><span class="nota" id="jp"></span></div>`)
+ +D('teks','Ayat dan pelaksanaan (Perkara 1, 3, 4, 5, 7)',`<p class="nota">Ayat asas sudah disediakan. Ganti bahagian dalam kurungan [ ] dengan maklumat sebenar.</p><b>5. Cadangan Pelaksanaan</b>${S.laks.map((r,j)=>`<div class="kv"><input id="laks.${j}.k" data-p="laks.${j}.k" value="${esc(r.k)}" aria-label="Label"><textarea class="tok" id="laks.${j}.v" data-p="laks.${j}.v" rows="1" aria-label="Nilai">${esc(r.v)}</textarea><button class="x" type="button" data-a="bb" data-j="${j}" aria-label="Buang butiran">×</button></div>`).join('')}<div>${act('tb','Tambah butiran')}</div><b>Ayat</b><div class="chips" aria-label="Sisip butiran">${Object.keys(LBL).map(k=>`<button type="button" data-a="tok" data-k="${k}">${k}</button>`).join('')}</div><p class="nota">Letak kursor dalam teks, kemudian tekan butiran untuk disisipkan. Satu baris jadi satu perenggan. Tulis **teks** untuk huruf tebal.</p>${F('tajuk','1. Tajuk Projek',{ta:2,tok:1})}${F('tujuan','3. Tujuan / Perolehan',{ta:4,tok:1})}${F('just','4. Justifikasi',{ta:5,tok:1})}${F('penutup','7. Penutup',{ta:3,tok:1})}`)
+ +D('lamp','Lampiran (Perkara 8)',`${S.lamp.map((l,i)=>`<div class="kad"><div class="bar"><b>Lampiran ${lab(i)}</b>${act('bl','Buang',`data-i="${i}"`)}</div>${F(`lamp.${i}.j`,'Tajuk lampiran')}${l.t==='t'?`<p class="nota">Boleh salin sel dari Excel atau Word dan tampal dalam satu kotak.</p><div class="grid"><table><thead><tr><th></th>${l.c.map((c,q)=>`<th><input id="lamp.${i}.c.${q}" data-p="lamp.${i}.c.${q}" value="${esc(c)}" aria-label="Nama lajur ${q+1}"></th>`).join('')}<th></th></tr></thead><tbody>${l.r.map((r,n)=>`<tr><td>${n+1}</td>${l.c.map((c,q)=>`<td><textarea rows="1" id="lamp.${i}.r.${n}.${q}" data-p="lamp.${i}.r.${n}.${q}" data-sel="${i},${n},${q}" aria-label="${esc(c)} baris ${n+1}">${esc(r[q])}</textarea></td>`).join('')}<td><button class="x" style="min-height:38px;width:38px" type="button" data-a="br" data-i="${i}" data-j="${n}" aria-label="Buang baris ${n+1}">×</button></td></tr>`).join('')}</tbody></table></div><div class="bar">${act('tr','Tambah baris',`data-i="${i}"`)}${act('tl','Tambah lajur',`data-i="${i}"`)}${l.c.length>1?act('bj','Buang lajur akhir',`data-i="${i}"`):''}</div><label class="cek"><input type="checkbox" id="lamp.${i}.d" data-p="lamp.${i}.d" ${l.d?'checked':''}>Papar juga dalam Perkara 5</label>`:F(`lamp.${i}.x`,'Kandungan',{ta:6})}</div>`).join('')}<div class="bar">${act('ln','Tambah senarai nama')}${act('lt','Tambah jadual program')}${act('lx','Tambah teks')}</div>`)
+ +D('tt','Pengepala dan tandatangan',`<p class="nota">Butiran ini diingati untuk kertas kerja seterusnya pada peranti ini.</p>${F('h1','Organisasi')}${F('h2','Bahagian')}${F('pusat','Pusat')}${S.tt.map((t,i)=>`<div class="kad"><div class="bar"><b>${t.l}</b></div>${F(`tt.${i}.n`,i?'Nama (jika perlu)':'Nama')}${F(`tt.${i}.j`,'Jawatan',{ta:i?1:2,ph:i?'':'Jawatan (Gred)\nUnit, Cawangan'})}</div>`).join('')}<label class="f">Fon<select id="font" data-p="font">${['Times New Roman','Arial'].map(v=>`<option ${S.font===v?'selected':''}>${v}</option>`).join('')}</select></label>`)
+ +D('siap','Semak dan muat turun',`<p id="akhirN" style="margin:0"></p><div class="bar"><button class="main" type="button" data-a="muat">Muat turun Word</button>${act('salinW','Salin untuk Word')}</div><p class="nota">Selepas muat turun, baca sekali lagi dalam Word, sertakan lampiran dan hantar untuk tandatangan.</p>`);
+ scrollTo(0,y);kemas()}
+let jam;function kemas(lambat){const j=jumlah();$('#jm').textContent=rm(j);$('#jp').textContent=j?'Ringgit Malaysia: '+perkataan(j):'Isi bilangan dan kadar';
+ document.querySelectorAll('[data-kira]').forEach(e=>e.textContent=S.kos[e.dataset.kira]?kiraan(S.kos[e.dataset.kira]):'');
+ const G=kumpulan();document.querySelectorAll('[data-gj]').forEach(e=>{const g=G.find(q=>q.g===e.dataset.gj),j=g&&jumKump(g);e.textContent='Jumlah kecil: '+(j===null||j===undefined?'belum lengkap':rm(j))});
+ clearTimeout(jam);const f=()=>{susun();semak();try{localStorage.setItem('kk-draf',JSON.stringify(S))}catch{}};lambat?jam=setTimeout(f,220):f()}
+let tJam;function toast(t,undo){const e=$('#toast');e.firstChild.textContent=t;e.lastElementChild.hidden=!undo;e.lastElementChild.onclick=()=>{S=undo;e.hidden=true;lukis()};e.hidden=false;clearTimeout(tJam);tJam=setTimeout(()=>e.hidden=true,undo?9000:5000)}
+let akhir=null;const bor=$('#borang');
+bor.addEventListener('focusin',e=>{if(e.target.matches('.tok'))akhir=e.target.id});
+bor.addEventListener('toggle',e=>{const k=e.target.dataset?.d;if(k)buka[k]=e.target.open},true);
+bor.addEventListener('input',e=>{const t=e.target;if(t.id==='ringkas'){ringkas=t.value;return}if(t.id==='jawab'){jawab=t.value;return}if(t.dataset.gp){S.kos.forEach(k=>{if(k.g===t.dataset.gp)k.p=t.value});return kemas(1)}if(!t.dataset.p)return;set(t.dataset.p,t.type==='checkbox'?t.checked:t.value);kemas(1)});
+function tsv(s){const R=[[]];let c='',q=false;for(let i=0;i<s.length;i++){const h=s[i];if(q){if(h==='"'){if(s[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"'&&c==='')q=true;else if(h==='\t'){R.at(-1).push(c);c=''}else if(h==='\n'){R.at(-1).push(c);c='';R.push([])}else if(h!=='\r')c+=h}R.at(-1).push(c);return R.filter(r=>r.some(x=>x.trim()))}
+bor.addEventListener('paste',e=>{const d=e.target.dataset?.sel;if(!d)return;const s=e.clipboardData.getData('text/plain');if(!/[\t\n]/.test(s.trim()))return;e.preventDefault();const lama=clone(S),[i,n,q]=d.split(',').map(Number),l=S.lamp[i];let R=tsv(s);
+ if(R.length>1&&/^(bil|no)\.?$/i.test(R[0][0].trim())&&R[0].length>1)R=R.slice(1);
+ if(q===0&&R.every(r=>r.length>1&&/^\d+\.?$/.test(r[0].trim())))R=R.map(r=>r.slice(1));
+ R.forEach((r,a)=>{l.r[n+a]??=l.c.map(()=>'');r.forEach((c,b)=>{if(q+b<l.c.length)l.r[n+a][q+b]=c.trim()})});lukis();toast(R.length+' baris ditampal.',lama)});
+bor.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,lama=(kumpulan(),clone(S));let pesan='';
+ if(a==='tok'){const t=akhir&&document.getElementById(akhir);if(!t)return toast('Klik dahulu tempat dalam teks yang hendak disisipkan.');t.focus();t.setRangeText('{'+b.dataset.k+'}',t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}));return}
+ if(a==='ke')return keLangkah(b.dataset.k);if(a==='muat')return $('#bWord').click();if(a==='salinW')return $('#bSalin').click();
+ if(a==='ai')return draf();
+ if(a==='arah'){if(!ringkas.trim())return toast('Tulis dahulu permohonan di nombor 1.');return salinTeks(arahan()).then(ok=>toast(ok?'Arahan disalin. Sekarang buka ChatGPT atau Gemini dan tampal.':'Arahan tidak dapat disalin dalam pelayar ini.'))}
+ if(a==='masuk'){const r=bacaJson(jawab);if(!r||!masuk(r))return toast('Jawapan tidak lengkap. Salin semua jawapan AI dari awal hingga akhir, kemudian tampal semula.');jawab='';pesan='Draf dimasukkan. Semak setiap fakta.'}
+ if(a==='tpl'){S=guna(S,b.dataset.k);S.id=null;pesan='Templat ditukar. Ayat, kos dan lampiran diganti.'}
+ if(a==='kosong'){S=baharu(S.tpl);pesan='Kertas kerja baharu dimulakan.'}
+ if(a==='contoh'){S=baharu('penceramah');const c=clone(CONTOH);Object.assign(S.a,c.a);if(!S.tt[0].n)Object.assign(S.tt[0],c.pen);for(const k of['tujuan','just','kos','lamp'])S[k]=c[k];pesan='Contoh dimasukkan. Semua butirannya rekaan.'}
+ if(a==='jk'){const[n,x,t]=JK[i];if(S.kos.some(k=>x.test(k.p))){S.kos=S.kos.filter(k=>!x.test(k.p));pesan=n+' dibuang.'}else{S.kos=S.kos.filter(k=>k.q||k.k||!/^(\[.*\])?$/.test(k.p.trim()));S.kos.push(...clone(t))}}
+ if(a==='bk'){S.kos.splice(i,1);pesan='Entri dibuang.'}if(a==='bg'){S.kos=S.kos.filter(k=>k.g!==b.dataset.g);pesan='Kos dibuang.'}
+ if(a==='te'||a==='nl'){const g=kumpulan().find(q=>q.g===b.dataset.g),z=g.e.at(-1),satu=metaKos(g.p)[2],baru=d=>({p:g.p,g:g.g,d,q:satu?'1':'',u:z.u,k:'',n:'',m:z.m});let t=[baru('')];
+  if(a==='nl'){const ada=g.e.map(k=>k.d.trim().toUpperCase());t=namaLamp().filter(n=>!ada.includes(n.toUpperCase())).map(baru);if(!t.length)return toast('Semua nama dalam lampiran sudah ada.');if(g.e.length===1&&!z.d){Object.assign(z,{d:t.shift().d,q:'1'})}pesan='Nama dimasukkan. Isi kadar setiap orang.'}
+  S.kos.splice(S.kos.indexOf(z)+1,0,...t)}if(a==='tk')S.kos.push(K('','unit'));
+ if(a==='bb'){S.laks.splice(j,1);pesan='Butiran dibuang.'}if(a==='tb')S.laks.push({k:'',v:''});
+ if(a==='bl'){S.lamp.splice(i,1);pesan='Lampiran dibuang.'}
+ if(a==='br'){S.lamp[i].r.splice(j,1);pesan='Baris dibuang.'}
+ if(a==='tr')S.lamp[i].r.push(S.lamp[i].c.map(()=>''));if(a==='tl'){S.lamp[i].c.push('Catatan');S.lamp[i].r.forEach(r=>r.push(''))}
+ if(a==='bj'){S.lamp[i].c.pop();S.lamp[i].r.forEach(r=>r.pop());pesan='Lajur dibuang.'}
+ if(a==='ln')S.lamp.push(L('Senarai Nama',['Nama','Jawatan','Pusat']));if(a==='lt')S.lamp.push(L('Jadual Program',['Masa','Aktiviti','Pengendali'],4));if(a==='lx')S.lamp.push({t:'x',j:'',x:''});
+ lukis();if(a==='masuk')keLangkah('butir');if(pesan)toast(pesan,lama)});
+document.querySelector('.tabs').addEventListener('click',e=>{const v=e.target.dataset.v;if(v)papar(v)});function papar(v){document.body.dataset.v=v;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));skala()}document.body.dataset.v='isi';
+
+/* ---------- draf AI ---------- */
+const arahan=()=>`Anda pegawai tadbir di ${S.h2}, ${S.h1}. Draf kandungan kertas kerja permohonan dalam Bahasa Melayu baku (formal, ringkas, gaya DBP).
+Pulangkan JSON sahaja, tanpa teks lain:
+{"perkara":"frasa bermula dengan kata kerja huruf kecil, contoh: menjemput dua (2) orang penceramah ... ; tanpa noktah","sasaran":"","skop":"","mula":"YYYY-MM-DD","tamat":"YYYY-MM-DD atau kosong","masa":"","tempat":"","tujuan":["1 hingga 2 perenggan tambahan tentang matlamat"],"justifikasi":["3 hingga 5 perenggan pendek"],"kos":[{"perkara":"","butiran":"nama orang atau butiran, jika ada","bilangan":0,"unit":"org","kadar":0,"tempoh":0,"unit_tempoh":"jam"}]}
+Peraturan:
+- Jangan reka fakta, nama, kadar atau tarikh. Butiran yang tidak diberi: string kosong, atau kurungan siku dalam ayat, contoh [topik].
+- Dalam kos, letak 0 jika nilai tidak diberi. Jika tiada tempoh, tempoh 0 dan unit_tempoh kosong.
+- Orang atau item dengan kadar, jarak atau tempoh berbeza: entri berasingan dengan perkara yang sama dan nama dalam butiran.
+- Senaraikan hanya kos yang disebut. Nama kos jika berkaitan: ${JK.flatMap(j=>j[2]).map(k=>`"${k.p}" (unit ${k.u}${k.m?', unit_tempoh '+k.m:''})`).join('; ')}. Untuk mileage, bilangan = kenderaan, kadar = RM sekilometer, tempoh = jumlah km.
+- Jangan ulang jumlah kos dalam tujuan atau justifikasi.
+- Hari ini ${isoHari()}.
+Jenis: ${TPL[S.tpl].n}
+Permohonan:
+${ringkas}`;
+function bacaJson(t){const m=/\{[\s\S]*\}/.exec(String(t).replace(/\u00a0/g,' '));if(!m)return null;for(const s of[m[0],m[0].replace(/[“”„]/g,'"').replace(/[‘’]/g,"'").replace(/,\s*([}\]])/g,'$1')])try{return JSON.parse(s)}catch{}return null}
+function masuk(r){const s=v=>typeof v==='string'?v.trim():'',a=v=>(Array.isArray(v)?v:[v]).map(s).filter(Boolean),n=v=>nom(v)>0?String(nom(v)):'';if(!r||!s(r.perkara))return false;
+ S.id=null;S.a.perkara=s(r.perkara).replace(/\.$/,'');for(const k of['sasaran','masa','tempat'])S.a[k]=s(r[k]);for(const k of['mula','tamat'])S.a[k]=pd(r[k])?r[k]:'';if(s(r.skop))S.skop=s(r.skop);
+ S.tajuk=TJ;S.penutup=TP;S.tujuan=[TT,...a(r.tujuan)].join('\n');const j=a(r.justifikasi);if(j.length)S.just=j.join('\n');
+ if(Array.isArray(r.kos)&&r.kos.length)S.kos=r.kos.filter(k=>k&&typeof k==='object').map(k=>({p:s(k.perkara),d:s(k.butiran),q:n(k.bilangan),u:s(k.unit)||'unit',k:n(k.kadar),n:n(k.tempoh),m:s(k.unit_tempoh)}));return true}
+async function draf(){if(sibuk)return;if(!ringkas.trim())return toast('Tulis dahulu permohonan di nombor 1.');sibuk=true;lukis();const lama=clone(S);let ok=false;try{ok=masuk(await AI.json(arahan()))}catch{}sibuk=false;lukis();if(ok)keLangkah('butir');toast(ok?'Draf siap. Semak setiap fakta.':'Draf tidak berjaya. Cuba lagi atau ringkaskan permintaan.',ok?lama:null)}
+
+/* ---------- fail Word ---------- */
+const xe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wr=x=>`<w:r><w:rPr>${x.b?'<w:b/><w:bCs/>':''}${x.m?'<w:highlight w:val="yellow"/>':''}</w:rPr>${x.t.split('\n').map(t=>`<w:t xml:space="preserve">${xe(t)}</w:t>`).join('<w:br/>')}</w:r>`;
+const wp=(b,x='')=>`<w:p><w:pPr><w:keepLines/>${x}<w:spacing w:before="${b.be||0}" w:after="${b.af}"/>${b.ind?`<w:ind w:left="${b.ind}"/>`:''}<w:jc w:val="${b.al}"/></w:pPr>${b.r.map(wr).join('')}</w:p>`;
+const tc=(w,c,sh)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${sh?'<w:shd w:val="clear" w:color="auto" w:fill="D9D9D9"/>':''}</w:tcPr>${c}</w:tc>`;
+const tbl=(w,rows,v)=>`<w:tbl><w:tblPr><w:tblW w:w="${w.reduce((a,c)=>a+c,0)}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="auto"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="${v}" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="${v}" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${w.map(x=>`<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`;
+const wt=b=>{const s=(t,q,bold)=>wp({r:runs(t,bold),al:q?'left':'center',af:0});return tbl(b.w,`<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>${b.c.map((c,q)=>tc(b.w[q],s(c,q,1),1)).join('')}</w:tr>`+b.r.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((c,q)=>tc(b.w[q],s(c,q))).join('')}</w:tr>`).join(''),40)};
+const KS={k:'p',r:[],al:'left',af:0};
+const wb=B=>B.map((b,i)=>b.k==='p'?wp(b):wt(b)+(i===B.length-1||B[i+1].k!=='p'?wp(KS):'')).join('');
+/* zip tanpa mampatan, supaya aplikasi tidak bergantung pada pustaka luar */
+function zip(F){const te=new TextEncoder,T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0}),out=[],cd=[];let off=0,cs=0;
+ const hd=(n,f)=>{const v=new DataView(new ArrayBuffer(n));f(v);return new Uint8Array(v.buffer)};
+ for(const[n,s]of F){const N=te.encode(n),d=te.encode(s);let c=~0;for(const x of d)c=T[(c^x)&255]^(c>>>8);c=~c>>>0;
+  const um=(v,o)=>{v.setUint16(o,20,1);v.setUint16(o+2,0x800,1);v.setUint16(o+8,0x5a21,1);v.setUint32(o+10,c,1);v.setUint32(o+14,d.length,1);v.setUint32(o+18,d.length,1);v.setUint16(o+22,N.length,1)};
+  const h=hd(30,v=>{v.setUint32(0,0x04034b50,1);um(v,4)}),e=hd(46,v=>{v.setUint32(0,0x02014b50,1);v.setUint16(4,20,1);um(v,6);v.setUint32(42,off,1)});
+  out.push(h,N,d);cd.push(e,N);off+=30+N.length+d.length;cs+=46+N.length}
+ return[...out,...cd,hd(22,v=>{v.setUint32(0,0x06054b50,1);v.setUint16(8,F.length,1);v.setUint16(10,F.length,1);v.setUint32(12,cs,1);v.setUint32(16,off,1)})]}
+const WM='application/vnd.openxmlformats-officedocument.wordprocessingml.';
+function word(){const M=model(),NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',PK='http://schemas.openxmlformats.org/package/2006/';
+ const s=t=>wp({r:[{t}],al:'left',af:0});
+ let x=M.h.map(b=>wp(b)).join('')+tbl(COL,M.R.map(r=>`<w:tr>${r.k||r.b.length===1?'<w:trPr><w:cantSplit/></w:trPr>':''}${tc(COL[0],s(r.n))}${tc(COL[1],s(r.l))}${tc(COL[2],wb(r.b))}</w:tr>`).join(''),100);
+ M.A.forEach(A=>x+=wp(A[0],'<w:pageBreakBefore/>')+wb(A.slice(1)));if(!M.A.length)x+=wp(KS);
+ return new Blob(zip([['[Content_Types].xml',`${XH}<Types xmlns="${PK}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${WM}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${WM}styles+xml"/></Types>`],
+ ['_rels/.rels',`${XH}<Relationships xmlns="${PK}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>`],
+ ['word/_rels/document.xml.rels',`${XH}<Relationships xmlns="${PK}relationships"><Relationship Id="rId1" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+ ['word/styles.xml',`${XH}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${S.font}" w:hAnsi="${S.font}" w:cs="${S.font}" w:eastAsia="${S.font}"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="ms-MY"/></w:rPr></w:rPrDefault><w:pPrDefault/></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`],
+ ['word/document.xml',`${XH}<w:document ${NS}><w:body>${x}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1200" w:bottom="1000" w:left="1200" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`]]),{type:WM+'document'})}
+const namaFail=()=>('Kertas Kerja '+(S.a.perkara||TPL[S.tpl].n)).replace(/[^\p{L}\d]+/gu,'_').slice(0,70).replace(/_+$/,'')+'.docx';
+const bingkai=(()=>{try{return self.top!==self}catch{return true}})();
+$('#bWord').onclick=async()=>{const b=$('#bWord');b.disabled=true;try{const data=word(),filename=namaFail();
+  if(!dl&&bingkai&&self.claude?.use)dl=await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(r,8000))]);
+  if(dl){await dl.save({filename,data});toast('Fail Word disediakan.')}
+  else if(!bingkai){const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Fail Word dimuat turun.')}
+  else toast('Muat turun tidak dibenarkan dalam paparan ini. Tekan "Salin untuk Word", kemudian tampal dalam Word.')}catch{toast('Fail tidak disimpan. Cuba sekali lagi.')}b.disabled=false};
+
+/* ---------- salin dan cetak ---------- */
+const htmlWord=()=>{const M=model(),f=`font-family:'${S.font}';font-size:11pt`,p=b=>`<p style="margin:${(b.be||0)/20}pt 0 ${b.af/20}pt ${(b.ind||0)/20}pt;text-align:${b.al==='both'?'justify':b.al};${f}">${rh(b.r).replace(/<mark>/g,'<span style="background:yellow">').replace(/<\/mark>/g,'</span>')||'&nbsp;'}</p>`,td=(w,h,x='')=>`<td width="${Math.round(px(w))}" valign="top" style="border:1px solid #000;padding:4pt 5pt;${f};${x}">${h}</td>`;
+ const t=b=>`<table style="border-collapse:collapse"><tr>${b.c.map((c,q)=>td(b.w[q],`<b>${esc(c)}</b>`,'background:#d9d9d9')).join('')}</tr>${b.r.map(r=>`<tr>${r.map((c,q)=>td(b.w[q],rh(runs(c))||'&nbsp;')).join('')}</tr>`).join('')}</table>`,B=b=>b.map(x=>x.k==='p'?p(x):t(x)).join('');
+ return B(M.h)+`<table style="border-collapse:collapse">${M.R.map(r=>`<tr>${td(COL[0],r.n)}${td(COL[1],esc(r.l))}${td(COL[2],B(r.b))}</tr>`).join('')}</table>`+M.A.map(A=>`<br clear="all" style="page-break-before:always">${B(A)}`).join('')};
+function salinLama(html,teks){const f=e=>{e.preventDefault();if(html)e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',teks)};document.addEventListener('copy',f);let ok=false;try{ok=document.execCommand('copy')}catch{}document.removeEventListener('copy',f);return ok}
+async function salinTeks(t){try{await navigator.clipboard.writeText(t);return true}catch{return salinLama('',t)}}
+$('#bSalin').onclick=async()=>{const h=htmlWord(),d=document.createElement('div');d.innerHTML=h;const t=d.textContent;let ok=false;try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);ok=true}catch{ok=salinLama(h,t)}toast(ok?'Disalin. Buka dokumen Word kosong dan tampal.':'Tidak dapat menyalin dalam pelayar ini.')};
+if(!bingkai){$('#bCetak').hidden=false;$('#bCetak').onclick=()=>{susun();print()}}
+
+/* ---------- simpan dalam pelayar ---------- */
+const baca=()=>{try{const x=JSON.parse(localStorage.getItem('kk-simpan'));return Array.isArray(x)?x:[]}catch{return[]}},tulis=x=>{try{localStorage.setItem('kk-simpan',JSON.stringify(x));return true}catch{return false}};
+$('#bSimpan').onclick=()=>{const x=baca(),id=S.id||'k'+Date.now().toString(36),d={id,t:S.a.perkara||TPL[S.tpl].n,n:TPL[S.tpl].n,u:new Date().toISOString(),S:{...clone(S),id}},i=x.findIndex(q=>q.id===id);i<0?x.unshift(d):x[i]=d;if(tulis(x)){S.id=id;toast('Disimpan dalam pelayar ini.')}else toast('Pelayar ini tidak membenarkan simpanan. Muat turun Word sebagai salinan.')};
+const senarai=()=>$('#mList').innerHTML=baca().map(d=>`<div class="r"><span>${esc(d.t)}<small>${esc(d.n)} · ${esc(new Date(d.u).toLocaleDateString('ms-MY'))}</small></span><button class="sm" data-m="buka" data-i="${esc(d.id)}">Buka</button><button class="sm" data-m="salin" data-i="${esc(d.id)}">Guna semula</button><button class="sm" data-m="padam" data-i="${esc(d.id)}">Padam</button></div>`).join('')||'<p class="nota">Belum ada kertas kerja tersimpan.</p>';
+$('#bSenarai').onclick=()=>{senarai();$('#dSimpan').showModal()};$('#mTutup').onclick=()=>$('#dSimpan').close();
+$('#mList').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const x=baca(),d=x.find(q=>q.id===b.dataset.i);if(!d)return senarai();
+ if(b.dataset.m==='padam'){if(!b.dataset.ya){b.dataset.ya=1;b.textContent='Pasti padam?';return}tulis(x.filter(q=>q!==d));if(S.id===d.id)S.id=null;return senarai()}
+ const lama=clone(S);S=d.S;if(b.dataset.m==='salin')S.id=null;$('#dSimpan').close();lukis();toast(b.dataset.m==='salin'?'Salinan dibuka.':'Kertas kerja dibuka.',lama)};
+
+/* ---------- tour ---------- */
+const TR=[[null,'Siapkan kertas kerja dalam 7 langkah','Tour ini mengambil masa kurang seminit. Ia menunjukkan tempat mula, tempat mengisi dan cara mendapatkan fail Word.'],
+['jenis','Mula di sini','Pilih jenis yang paling dekat dengan permohonan. Ayat, kos dan lampiran yang sesuai terus disediakan.'],
+['ai','Mahu AI tolong tulis?','Tidak wajib. Tulis permohonan dalam ayat biasa, ikut langkah di sini, dan AI tuliskan tujuan, justifikasi dan kos. Boleh juga langkau dan isi sendiri.'],
+['butir','Isi sekali sahaja','Perkara, tarikh, tempat dan kod peruntukan masuk sendiri ke semua bahagian yang memerlukannya. Kemudian tekan butang Seterusnya.'],
+['kos','Pilih kos yang terlibat','Tekan jenis kos, isi bilangan dan kadar. Jumlah dalam angka dan perkataan dikira sendiri. Setiap kos boleh ada ramai orang.'],
+['#kertas','Kuning bermaksud belum diisi','Ini rupa sebenar kertas kerja. Tekan mana-mana tanda kuning untuk terus ke ruang yang perlu diisi.'],
+['#semak','Semak apa yang tertinggal','Kotak ini menyenaraikan ruang kosong mengikut langkah, dan menegur jika bilangan orang atau tarikh tidak sepadan.'],
+['#bWord','Dapatkan fail Word','Apabila semua siap, muat turun di sini. Fail Word masih boleh disunting seperti biasa.'],
+['#bTour','Perlu ulang?','Tekan Panduan pada bila-bila masa. Jika mahu lihat hasil yang siap dahulu, pilih Tengok contoh.']];
+let tI=-1,tBuka=null;
+function tunjuk(i){tI=i;const[k,j,t]=TR[i],akh=i===TR.length-1;$('#tour').hidden=false;
+ if(k&&k[0]!=='#')keLangkah(k,false);papar(k==='#kertas'||k==='#semak'?'lihat':'isi');
+ $('#tj').textContent=j;$('#ti').textContent=t;$('#tn').textContent=`${i+1} / ${TR.length}`;$('#tB').hidden=!i;$('#tL').textContent=akh?'Tengok contoh':'Langkau';$('#tS').textContent=akh?'Mula isi':i?'Seterusnya':'Mula tour';
+ const e=k&&$(k[0]==='#'?k:`[data-d=${k}]`);if(e&&k==='#kertas'){$('#kanan').scrollTop=0;if(innerWidth<941)e.scrollIntoView({block:'start'});else scrollTo(0,0)}else if(e)e.scrollIntoView({block:k[0]==='#'?'nearest':'start'});else scrollTo(0,0);
+ letakTour();$('#tS').focus({preventScroll:true})}
+function letakTour(){if(tI<0)return;const k=TR[tI][0],e=k&&$(k[0]==='#'?k:`[data-d=${k}]`),sp=$('#spot'),c=$('#tk'),W=innerWidth,H=innerHeight,cw=c.offsetWidth,ch=c.offsetHeight;let x=(W-cw)/2,y=(H-ch)/2;
+ if(!e){Object.assign(sp.style,{left:'50%',top:'50%',width:0,height:0,borderWidth:0})}
+ else{const q=e.getBoundingClientRect(),t=Math.max(6,q.top-6),l=Math.max(4,q.left-6),b=Math.min(H-6,q.bottom+6),rr=Math.min(W-4,q.right+6);Object.assign(sp.style,{left:l+'px',top:t+'px',width:rr-l+'px',height:Math.max(0,b-t)+'px',borderWidth:'2px'});
+  if(W-rr>cw+24){x=rr+12;y=t}else if(l>cw+24){x=l-cw-12;y=t}else if(H-b>ch+20){x=l;y=b+12}else if(t>ch+20){x=l;y=t-ch-12}else y=H-ch-12}
+ c.style.left=Math.max(12,Math.min(W-cw-12,x))+'px';c.style.top=Math.max(12,Math.min(H-ch-12,y))+'px'}
+function tamatTour(){tI=-1;$('#tour').hidden=true;try{localStorage.setItem('kk-tour','1')}catch{}keLangkah('jenis');scrollTo(0,0);$('[data-d=jenis] summary').focus({preventScroll:true})}
+$('#tS').onclick=()=>tI<TR.length-1?tunjuk(tI+1):tamatTour();$('#tB').onclick=()=>tunjuk(tI-1);$('#bTour').onclick=()=>tunjuk(0);
+$('#tL').onclick=()=>{const c=tI===TR.length-1;tamatTour();if(c){$('[data-a=contoh]').click();papar('lihat')}};
+addEventListener('keydown',e=>{if(tI<0)return;if(e.key==='Escape')tamatTour();else if(e.key==='ArrowRight'&&tI<TR.length-1)tunjuk(tI+1);else if(e.key==='ArrowLeft'&&tI)tunjuk(tI-1);else if(e.key==='Tab'){const b=[...document.querySelectorAll('#tk button:not([hidden])')],n=b.indexOf(document.activeElement);e.preventDefault();b[(n+(e.shiftKey?-1:1)+b.length)%b.length].focus()}});
+addEventListener('resize',letakTour);addEventListener('scroll',letakTour,true);
+
+/* ---------- mula ---------- */
+function mula(d){try{const s=d?.S||JSON.parse(localStorage.getItem('kk-draf'));if(s?.a&&s.tt&&TPL[s.tpl])S=s;ringkas=d?.ringkas||'';jawab=d?.jawab||''}catch{}lukis();
+ let sudah=!!d?.S;try{sudah=sudah||!!localStorage.getItem('kk-tour')}catch{}if(!sudah)setTimeout(()=>tunjuk(0),300);
+ if(!self.claude?.use)return;claude.use('downloads').then(x=>dl=x);claude.use('sample').then(x=>{if(x){AI=x;if(!bor.contains(document.activeElement))lukis();else bor.addEventListener('focusout',()=>setTimeout(()=>bor.contains(document.activeElement)||lukis()),{once:true})}})}
+self.claude?.hot?.snapshot?.(()=>({S,ringkas,jawab}));
+self.claude?.hot?.ready?claude.hot.ready(mula):mula(self.claude?.hot?.data);
+document.fonts?.ready.then(()=>susun());
+}
+</script></body></html>
